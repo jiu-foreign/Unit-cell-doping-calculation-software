@@ -1,4 +1,4 @@
-# CellDopeEnum
+﻿# CellDopeEnum
 
 **Cell-plugin based, symmetry-enumerated doping configuration generator for crystalline materials.**
 
@@ -67,8 +67,8 @@ silently emits a composition outside tolerance: if no candidate qualifies, it fa
 
 | Plugin | Host | Space group | Substituted site | Typical use |
 |---|---|---|---|---|
-| `sr3sio5` | Sr₃SiO₅ | P4/ncc (#130) | Sr (8f / 4c) | Eu³⁺/Ba²⁺ on Sr; vacancy or Li/Na/K compensation |
-| `yag` | Y₃Al₅O₁₂ | Ia-3d (#230) | Y (24c) | Ce³⁺/Eu³⁺ on Y (isovalent, no compensation) |
+| [`sr3sio5`](plugins/sr3sio5/) | Sr₃SiO₅ | P4/ncc (#130) | Sr (8f / 4c) | Eu³⁺/Ba²⁺ on Sr; vacancy or Li/Na/K compensation |
+| [`yag`](plugins/yag/) | Y₃Al₅O₁₂ | Ia-3d (#230) | Y (24c) | Ce³⁺/Eu³⁺ on Y (isovalent, no compensation) |
 
 ```powershell
 python run_enum.py --list-plugins

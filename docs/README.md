@@ -1,4 +1,4 @@
-# Documentation
+﻿# Documentation
 
 | Document | Contents |
 |---|---|
@@ -8,5 +8,5 @@
 | [desktop_usage.md](desktop_usage.md) | Desktop interface, portable builds, troubleshooting |
 | [auto_supercell.md](auto_supercell.md) | Concentration-driven automatic supercell selection |
 | [validation.md](validation.md) | Test scenarios and validation snapshot |
-| [publishing.md](publishing.md) | Publishing to GitHub and releasing binaries |
+| [releases/v1.2.0.md](releases/v1.2.0.md) | Release notes for v1.2.0 |\n| [publishing.md](publishing.md) | Publishing to GitHub and releasing binaries |
 | [web_ui.md](web_ui.md) | Optional legacy local web UI |

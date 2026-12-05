@@ -1,4 +1,4 @@
-# Concrete-cell plugins
+﻿# Concrete-cell plugins
 
 A plugin describes **one concrete crystal cell**: the undoped host structure plus all rules needed to
 generate and report doping configurations for it.
@@ -13,8 +13,8 @@ Built-in plugins:
 
 | id | Host | Space group | Substituted site | Default compensation |
 |---|---|---|---|---|
-| `sr3sio5` | Sr₃SiO₅ | P4/ncc (#130) | Sr (8f / 4c) | host-site vacancy |
-| `yag` | Y₃Al₅O₁₂ | Ia-3d (#230) | Y (24c) | none (isovalent Ce³⁺/Eu³⁺) |
+| [`sr3sio5`](sr3sio5/) | Sr₃SiO₅ | P4/ncc (#130) | Sr (8f / 4c) | host-site vacancy |
+| [`yag`](yag/) | Y₃Al₅O₁₂ | Ia-3d (#230) | Y (24c) | none (isovalent Ce³⁺/Eu³⁺) |
 
 ```powershell
 python run_enum.py --list-plugins
