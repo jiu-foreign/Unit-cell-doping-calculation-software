@@ -1,0 +1,44 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Build / packaging artifacts
+build/
+dist/
+dist_portable/
+*.egg-info/
+*.spec
+packaging/*.spec
+
+# Generated runs and outputs
+runs/
+outputs/
+*.log
+05_selfcheck_report.md
+05_selfcheck_results.json
+SELFCHECK.md
+selfcheck_results.json
+
+# Local archives / release binaries
+*.zip
+*.exe
+*.msi
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

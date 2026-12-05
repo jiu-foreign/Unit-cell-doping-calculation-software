@@ -1,0 +1,51 @@
+# YAG (Y3Al5O12 garnet) concrete-cell plugin.
+# Host: ideal garnet Ia-3d (#230), a = 12.008 A, 160 atoms/cell
+#       (Y24Al40O96, Z=8). Y at 24c (CN8), Al at 16a (CN6) and 24d (CN4),
+#       O at 96h. Substitution sublattice: Y (24c).
+# Typical use: YAG:Ce3+ / YAG:Eu3+ — both are isovalent on Y3+, net charge 0.
+
+id = "yag"
+name = "Y3Al5O12"
+display_name = "YAG (Y3Al5O12, Ia-3d)"
+version = "1.0.0"
+
+[host]
+file = "host.cif"
+cell_formula = "Y24Al40O96"
+spacegroup = "Ia-3d"
+it_number = 230
+
+[substitution]
+element = "Y"
+label = "Y"
+
+[site_classes]
+cutoff_A = 2.80
+expected = [
+  { wyckoff = "c", multiplicity = 24, cn = 8 },
+]
+
+[charge]
+# Y3+ -> Ce3+/Eu3+ is isovalent, so the default scheme needs no compensation.
+# Aliovalent substitutions (e.g. Ba2+ on Y3+) should be run with --geometry-only
+# or a dedicated compensation plugin field, otherwise CHARGE_NONNEUTRAL is raised.
+compensations = ["none"]
+default = "none"
+
+[charge.valences]
+Y = 3
+Al = 3
+O = -2
+
+[report]
+literature_note = """文献核对提示（仅注释，不参与建模）：YAG（Y3Al5O12）为立方石榴石结构 Ia-3d，a≈12.0 A，Z=8；Y 占 24c（十二面体 8 配位，Y-O 约 2.30-2.43 A），Al 占 16a（八面体 6 配位，约 1.94 A）与 24d（四面体 4 配位，约 1.76 A），O 占 96h。YAG:Ce3+ 是最常见的荧光粉体系，Ce3+ 取代 Y3+ 为同价取代；YAG:Eu3+ 同为同价取代。本插件只开放 Y 位取代；Al 位（16a/24d）暂不开放。"""
+boundary_statements = [
+  "结构文件只写元素符号；氧化态（Y3+/Al3+/O2-/Ce3+/Eu3+/…）是建模假设，不写入原子对象；做 CASTEP/DMol3/VASP 前须自行设置形式电荷与赝势。",
+  "电荷补偿是结构模型假设，不代表缺陷热力学；不同方案应比较形成能后再定。",
+  "对称约化按所选 symprec 与空间群判定，容差不同会改变唯一构型数；报告里写明 symprec。",
+  "结构对称不等价且局域几何不同 ≠ 带隙/发光/形成能一定不同；最终物性差异需后续 DFT 或实验验证，程序不得谎称「保证物性不同」。",
+  "扩胞越大组合数爆炸越快，上量子计算前先评估算力与构型数量。",
+]
+
+[selection]
+strategy = "class-skeleton"

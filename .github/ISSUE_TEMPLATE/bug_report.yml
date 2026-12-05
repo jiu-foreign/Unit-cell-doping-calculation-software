@@ -1,0 +1,66 @@
+name: Bug report
+description: Report a reproducible problem with CellDopeEnum
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please provide a minimal reproduction. For scientific questions
+        (e.g. which configuration is "best"), see the limitations in the README first.
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+      description: Output of `python run_enum.py --version`, or the commit hash.
+    validations:
+      required: true
+  - type: dropdown
+    id: interface
+    attributes:
+      label: Interface
+      options:
+        - CLI (`run_enum.py`)
+        - Desktop GUI (`run_desktop.py`)
+        - Legacy web UI
+        - Python API / tests
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command / steps
+      description: Exact command line, or GUI steps including plugin and supercell mode.
+      placeholder: |
+        python run_enum.py --structure examples/input_synthetic --dopant Eu3+=6.25at% --out runs/repro
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include the error code/message and the tail of `run.log` if available.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, dependency versions (`pip freeze` relevant lines), plugin id.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I am using an unmodified, undoped host structure as input.
+          required: true
+        - label: I searched existing issues and documentation.
+          required: true

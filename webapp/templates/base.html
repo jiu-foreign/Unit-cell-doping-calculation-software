@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sr3SiO5 掺杂构型枚举{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <h1>Sr<sub>3</sub>SiO<sub>5</sub> 掺杂构型枚举</h1>
+        <p class="subtitle">本地离线工具 · 基于 pymatgen / spglib</p>
+      </div>
+      <nav class="site-nav">
+        <a href="{{ url_for('index') }}">新建任务</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      本工具仅在本机运行（127.0.0.1），不会访问互联网。所有数据保存在本地 <code>webapp/runs/</code> 目录。
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}新建任务 · Sr3SiO5 掺杂构型枚举{% endblock %}
+
+{% block content %}
+<section class="card intro-card">
+  <h2>新建掺杂构型枚举任务</h2>
+  <p>
+    上传或指定一个 Sr<sub>3</sub>SiO<sub>5</sub> 结构文件，设置超胞、掺杂元素与电荷补偿方式，
+    工具会在后台调用本地枚举引擎，完成后可查看统计、构型列表并下载结构文件。
+  </p>
+  <p class="engine-line">
+    引擎命令：<code>{{ engine_display }}</code>
+    {% if engine_available %}
+      <span class="badge badge-ok">引擎已就绪</span>
+    {% else %}
+      <span class="badge badge-error">未找到引擎脚本</span>
+      <span class="hint">请确认项目根目录存在 run_enum.py，或启动时使用 --engine-cmd 指定。</span>
+    {% endif %}
+  </p>
+</section>
+
+{% if errors %}
+<section class="card error-card" id="form-errors">
+  <h2>请修正以下问题</h2>
+  <ul class="error-list">
+    {% for item in errors %}<li>{{ item }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if warnings %}
+<section class="card warning-card">
+  <h2>提示</h2>
+  <ul class="warning-list">
+    {% for item in warnings %}<li>{{ item }}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<form id="run-form" class="card form-card" method="post" action="{{ url_for('run') }}" enctype="multipart/form-data" accept-charset="utf-8">
+  <fieldset>
+    <legend>1. 结构输入</legend>
+    <div class="field">
+      <label for="structure_file">上传结构文件（.xsd / .cif）</label>
+      <input type="file" id="structure_file" name="structure_file" accept=".xsd,.cif">
+      <p class="hint">文件上限 64 MB。上传后以随机 ASCII 文件名保存在本任务目录，原始文件名会记录在元数据中。</p>
+    </div>
+    <div class="field">
+      <label for="server_path">或填写服务器端结构文件 / 目录路径</label>
+      <input type="text" id="server_path" name="server_path" value="{{ state.server_path }}"
+             placeholder="例如 D:\CellDopeEnum_Source\examples\input_asym\structure.xsd" autocomplete="off">
+      <p class="hint">适合结构文件已经在本机上的情况：上传与路径二选一，不要同时填写。</p>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>2. 超胞大小</legend>
+    <div class="supercell-grid">
+      <div class="field compact">
+        <label for="na">a 方向倍数</label>
+        <input type="number" id="na" name="na" min="1" max="20" step="1" value="{{ state.na }}" required>
+      </div>
+      <div class="field compact">
+        <label for="nb">b 方向倍数</label>
+        <input type="number" id="nb" name="nb" min="1" max="20" step="1" value="{{ state.nb }}" required>
+      </div>
+      <div class="field compact">
+        <label for="nc">c 方向倍数</label>
+        <input type="number" id="nc" name="nc" min="1" max="20" step="1" value="{{ state.nc }}" required>
+      </div>
+    </div>
+    <p class="hint">默认 1 1 1 表示使用原始晶胞。超胞越大，组合数与计算量增长越快。</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>3. 掺杂元素</legend>
+    <p class="hint">
+      每行填写“元素 + 价态 + 数量”。数量单位为“个数”时表示超胞中该元素的原子个数；
+      单位为“at%（相对 Sr 位点）”时，工具会先解析结构得到超胞内 Sr 位点数并自动换算成个数。
+    </p>
+    <div class="dopant-head">
+      <span>元素符号</span><span>价态</span><span>数量</span><span>单位</span><span></span>
+    </div>
+    <div id="dopant-rows">
+      {% for row in state.dopants %}
+      <div class="dopant-row">
+        <div class="dopant-cell">
+          <input type="text" name="dopant_element" list="element-list" value="{{ row.element }}"
+                 maxlength="3" placeholder="Eu" aria-label="掺杂元素 {{ loop.index }}">
+        </div>
+        <div class="dopant-cell">
+          <input type="number" name="dopant_valence" min="1" max="8" step="1" value="{{ row.valence }}"
+                 placeholder="3" aria-label="价态 {{ loop.index }}">
+        </div>
+        <div class="dopant-cell">
+          <input type="number" name="dopant_value" min="0.0001" step="any" value="{{ row.value }}"
+                 placeholder="2" aria-label="掺杂量 {{ loop.index }}">
+        </div>
+        <div class="dopant-cell">
+          <select name="dopant_unit" aria-label="单位 {{ loop.index }}">
+            <option value="count" {% if row.unit == 'count' %}selected{% endif %}>个数</option>
+            <option value="at%" {% if row.unit == 'at%' %}selected{% endif %}>at%（相对 Sr 位）</option>
+          </select>
+        </div>
+        <div class="dopant-cell">
+          <button type="button" class="btn-small remove-row" title="删除这一行">删除</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <p><button type="button" id="add-dopant-row" class="btn-secondary">+ 添加掺杂行</button></p>
+    <datalist id="element-list">
+      {% for element in common_elements %}<option value="{{ element }}"></option>{% endfor %}
+    </datalist>
+    <p class="hint">最多 8 行；至少保留一行。不同行的元素符号不能重复。默认预填 Eu³⁺ 与 Ba²⁺，按需修改或删除。</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>4. 电荷补偿方式</legend>
+    <div class="field">
+      <select id="compensation" name="compensation">
+        {% for value, label in compensation_options %}
+        <option value="{{ value }}" {% if value == state.compensation %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <p class="hint">空位补偿适用于三价稀土（如 Eu³⁺）替代二价 Sr²⁺ 的情形：每 2 个 Eu³⁺ 配 1 个 Sr 空位。</p>
+    </div>
+  </fieldset>
+
+  <details class="advanced" {% if advanced_open %}open{% endif %}>
+    <summary>高级选项（一般保持默认即可）</summary>
+    <div class="advanced-grid">
+      <div class="field">
+        <label for="adv_max_output">最大输出构型数 max-output</label>
+        <input type="number" id="adv_max_output" name="adv_max_output" min="1" step="1"
+               value="{{ state.advanced.max_output }}" placeholder="留空 = 引擎默认">
+      </div>
+      <div class="field">
+        <label for="adv_max_combinations">最大组合数 max-combinations</label>
+        <input type="number" id="adv_max_combinations" name="adv_max_combinations" min="1" step="1"
+               value="{{ state.advanced.max_combinations }}" placeholder="留空 = 引擎默认">
+      </div>
+      <div class="field">
+        <label for="adv_symprec">对称性容差 symprec</label>
+        <input type="number" id="adv_symprec" name="adv_symprec" min="0.000001" step="any"
+               value="{{ state.advanced.symprec }}" placeholder="留空 = 引擎默认">
+      </div>
+      <div class="field">
+        <label for="adv_cn_cutoff">配位数截断 cn-cutoff</label>
+        <input type="number" id="adv_cn_cutoff" name="adv_cn_cutoff" min="0.000001" step="any"
+               value="{{ state.advanced.cn_cutoff }}" placeholder="留空 = 引擎默认（示例 3.05）">
+      </div>
+      <div class="field">
+        <label for="adv_formats">输出结构格式 formats</label>
+        <input type="text" id="adv_formats" name="adv_formats" value="{{ state.advanced.formats }}"
+               placeholder="cif,xsd,poscar">
+        <p class="hint">可选 cif、xsd、poscar，用英文逗号分隔。</p>
+      </div>
+      <div class="checkbox-grid">
+        <label class="checkbox"><input type="checkbox" name="adv_geometry_only" value="1"
+          {% if state.advanced.geometry_only %}checked{% endif %}> 仅几何枚举（geometry-only）</label>
+        <label class="checkbox"><input type="checkbox" name="adv_allow_sr2sio4" value="1"
+          {% if state.advanced.allow_sr2sio4 %}checked{% endif %}> 允许 Sr2SiO4 杂相（allow-sr2sio4）</label>
+        <label class="checkbox"><input type="checkbox" name="adv_allow_extra" value="1"
+          {% if state.advanced.allow_extra %}checked{% endif %}> 允许额外原子（allow-extra）</label>
+      </div>
+    </div>
+  </details>
+
+  <div class="form-actions">
+    <button type="submit" class="button primary" id="submit-button">开始枚举</button>
+    <a class="button" href="{{ url_for('index') }}">清空 / 重置</a>
+  </div>
+</form>
+
+<template id="dopant-row-template">
+  <div class="dopant-row">
+    <div class="dopant-cell"><input type="text" name="dopant_element" list="element-list" value="" maxlength="3" placeholder="元素" aria-label="掺杂元素"></div>
+    <div class="dopant-cell"><input type="number" name="dopant_valence" min="1" max="8" step="1" value="3" aria-label="价态"></div>
+    <div class="dopant-cell"><input type="number" name="dopant_value" min="0.0001" step="any" value="1" aria-label="掺杂量"></div>
+    <div class="dopant-cell">
+      <select name="dopant_unit" aria-label="单位">
+        <option value="count">个数</option>
+        <option value="at%">at%（相对 Sr 位）</option>
+      </select>
+    </div>
+    <div class="dopant-cell"><button type="button" class="btn-small remove-row" title="删除这一行">删除</button></div>
+  </div>
+</template>
+
+{% if recent_jobs %}
+<section class="card">
+  <h2>最近任务</h2>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr><th>任务编号</th><th>状态</th><th>结构</th><th>超胞</th><th>创建时间</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for job in recent_jobs %}
+        <tr>
+          <td><code>{{ job.job_id }}</code></td>
+          <td><span class="badge badge-{{ job.status }}">{{ job.status_label }}</span></td>
+          <td>{{ job.structure }}</td>
+          <td>{{ job.supercell }}</td>
+          <td>{{ job.created_at }}</td>
+          <td><a href="{{ url_for('job_page', job_id=job.job_id) }}">打开</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

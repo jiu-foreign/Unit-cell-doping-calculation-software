@@ -1,0 +1,49 @@
+name: Feature request
+description: Suggest a new capability or improvement
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CellDopeEnum deliberately stays material-agnostic: material-specific rules belong in
+        `plugins/<id>/`. Please describe the scientific use case, not only the desired API.
+  - type: textarea
+    id: usecase
+    attributes:
+      label: Scientific use case
+      description: What material/defect problem should this solve? Include the sublattice and dopants if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: CLI flags, GUI controls, plugin fields, or output changes.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - Kernel (generic)
+        - New concrete-cell plugin
+        - Desktop GUI
+        - Documentation / testing
+        - Packaging / releases
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: This request is consistent with the documented scientific limitations.
+          required: true
+        - label: I searched existing issues and documentation.
+          required: true

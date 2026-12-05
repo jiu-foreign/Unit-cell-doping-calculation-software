@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-windows:
+    name: tests (windows, GUI)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Run test suite
+        run: python -m pytest tests -q
+      - name: Black-box self-check
+        run: python run_selfcheck.py
+
+  test-kernel:
+    name: tests (ubuntu, kernel + CLI)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+      - name: Run kernel / CLI / plugin / auto-supercell tests
+        run: |
+          python -m pytest tests -q \
+            --ignore=tests/test_desktop.py \
+            --ignore=tests/test_layout_and_scale.py \
+            --ignore=tests/test_desktop_real_engine.py \
+            --ignore=tests/test_frozen_paths.py

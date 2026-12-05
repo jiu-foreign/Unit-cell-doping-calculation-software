@@ -1,0 +1,56 @@
+# Sr3SiO5 concrete-cell plugin (one crystal cell = one plugin)
+# Host: ICSD-18151 Sr3SiO5, P4/ncc (#130), 36 atoms/cell (Sr12Si4O20, Z=4).
+# Substitute on the Sr sublattice (Wyckoff 8f / 4c).
+
+id = "sr3sio5"
+name = "Sr3SiO5"
+display_name = "Sr3SiO5 (P4/ncc, ICSD-18151)"
+version = "1.0.0"
+
+[host]
+file = "host.cif"
+cell_formula = "Sr12Si4O20"
+spacegroup = "P4/ncc"
+it_number = 130
+
+[substitution]
+element = "Sr"
+label = "Sr"
+
+[site_classes]
+cutoff_A = 3.05
+expected = [
+  { wyckoff = "f", multiplicity = 8, cn = 8 },
+  { wyckoff = "c", multiplicity = 4, cn = 6 },
+]
+
+[charge]
+compensations = ["vacancy", "Li", "Na", "K", "none"]
+default = "vacancy"
+
+[charge.valences]
+Sr = 2
+Si = 4
+O = -2
+Li = 1
+Na = 1
+K = 1
+
+[[host.reject]]
+ratio = { Sr = 2, Si = 1, O = 4 }
+code = "HOST_DISABLED"
+message = "检测到 Sr2SiO4 基体（Sr:Si:O = 2:1:4）。该基体默认停用；如确需使用请加 --allow-sr2sio4。"
+allow_flag = "allow_sr2sio4"
+
+[report]
+literature_note = """文献核对提示（仅注释，不参与建模）：Sr3SiO5 常见 **I4/mcm**（2 个不等价 Sr：10 配位约 2.73/2.89 A、8 配位约 2.49-2.81 A）与 **P4/ncc**（两个 6 配位 Sr，约 2.45-2.97 / 2.52-2.63 A）；a=b≈7.127 A、c≈10.838 A、Z=4（Sr12Si4O20）。Shannon 半径 (A)：CN6 时 Sr2+ 1.18 / Ba2+ 1.35 / Eu3+ 0.947；CN8 时 1.26 / 1.42 / 1.066。Eu3+ 偏小偏紧凑位，Ba2+ 偏大偏宽松位；穷举会自然覆盖全部位点组合。文献中 Sr(I)/Sr(II) 分别为扭曲螺旋位与近平面位，Eu2+ 发射约 466/566 nm，因此不能随便抓一个 Sr 换掉，必须穷举位点组合。"""
+boundary_statements = [
+  "结构文件只写元素符号；氧化态（Sr2+/Si4+/O2-/Eu3+/Ba2+/M+）是建模假设，不写入原子对象；做 CASTEP/DMol3/VASP 前须自行设置形式电荷与赝势。",
+  "电荷补偿是结构模型假设，不代表缺陷热力学；不同方案应比较形成能后再定。",
+  "对称约化按所选 symprec 与空间群判定，容差不同会改变唯一构型数；报告里写明 symprec。",
+  "结构对称不等价且局域几何不同 ≠ 带隙/发光/形成能一定不同；最终物性差异需后续 DFT 或实验验证，程序不得谎称「保证物性不同」。",
+  "扩胞越大组合数爆炸越快，上量子计算前先评估算力与构型数量。",
+]
+
+[selection]
+strategy = "class-skeleton"

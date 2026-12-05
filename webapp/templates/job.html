@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+{% block title %}任务 {{ job_id }} · Sr3SiO5 掺杂构型枚举{% endblock %}
+
+{% block content %}
+{% set status_class = status if status in ['queued', 'running', 'done', 'error'] else 'unknown' %}
+<div id="job-root" data-job-id="{{ job_id }}" data-status="{{ status }}">
+
+<section class="card job-head">
+  <div class="job-head-row">
+    <div>
+      <h2>任务 <code>{{ job_id }}</code></h2>
+      <p class="job-phase">当前阶段：<span id="job-phase">{{ meta.phase or '—' }}</span></p>
+    </div>
+    <div class="job-head-status">
+      <span id="job-status-badge" class="badge badge-{{ status_class }}">{{ status_label }}</span>
+      <a class="btn-secondary" href="{{ url_for('job_page', job_id=job_id) }}">刷新页面</a>
+    </div>
+  </div>
+  <dl class="meta-grid">
+    <dt>创建时间</dt><dd>{{ meta.created_at or '—' }}</dd>
+    <dt>开始时间</dt><dd>{{ meta.started_at or '—' }}</dd>
+    <dt>结束时间</dt><dd>{{ meta.finished_at or '—' }}</dd>
+    <dt>退出码</dt><dd>{{ meta.exit_code if meta.exit_code is not none else '—' }}</dd>
+  </dl>
+</section>
+
+{% if meta.error %}
+<section class="card error-card" id="engine-error">
+  <h2>运行出错</h2>
+  <p class="error-message">{{ meta.error.message }}</p>
+  {% if meta.error.code %}<p class="hint">错误代码：<code>{{ meta.error.code }}</code></p>{% endif %}
+  {% if stderr_tail %}
+  <details open>
+    <summary>stderr 末尾输出</summary>
+    <pre class="log-box" id="stderr-tail">{{ stderr_tail }}</pre>
+  </details>
+  {% endif %}
+  {% if not summary_view %}
+  <p class="hint">
+    没有可展示的 summary.json。请根据下方日志排查：常见原因是引擎脚本缺失、结构文件无法解析、
+    掺杂比例或补偿方式不被引擎接受。
+  </p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if summary_problem == 'invalid' and not meta.error %}
+<section class="card error-card">
+  <h2>summary.json 无法解析</h2>
+  <p>引擎生成的 summary.json 不是合法 JSON，请查看日志末尾。</p>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>任务参数</h2>
+  {% set p = meta.params or {} %}
+  {% set struct = p.structure or {} %}
+  <dl class="meta-grid">
+    <dt>结构来源</dt><dd>{{ struct.display or '—' }}</dd>
+    <dt>超胞</dt><dd>{{ p.supercell | fmt }}</dd>
+    <dt>掺杂设置</dt>
+    <dd>
+      {% if p.dopants %}
+        {% for dopant in p.dopants %}
+          <span class="dopant-chip">
+            {{ dopant.element }}{{ dopant.valence }}+
+            {% if dopant.unit == 'at%' %}
+              {{ dopant.value | fmt }} at% → {{ dopant.count }} 个
+            {% else %}
+              {{ dopant.count }} 个
+            {% endif %}
+          </span>
+        {% endfor %}
+      {% else %}—{% endif %}
+    </dd>
+    <dt>电荷补偿</dt><dd>{{ compensation_labels.get(p.compensation, p.compensation or '—') }}</dd>
+    <dt>超胞 Sr 位点数</dt><dd>{{ p.n_sr if p.n_sr else '—' }}</dd>
+    <dt>高级选项</dt><dd>{{ p.advanced | fmt }}</dd>
+    <dt>引擎命令</dt><dd><code class="cmd-line">{{ meta.cmd | join(' ') if meta.cmd else '—' }}</code></dd>
+  </dl>
+  {% if meta.warnings %}
+  <ul class="warning-list">
+    {% for item in meta.warnings %}<li>{{ item }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>运行日志（实时刷新）</h2>
+  <p class="hint">任务运行中本页每 1.5 秒自动刷新状态与日志；完成后自动加载结果。日志优先显示 run.log，否则显示引擎 stdout。</p>
+  <pre class="log-box" id="log-tail">{{ log_text }}</pre>
+  <details {% if stderr_tail %}open{% endif %}>
+    <summary>stderr 输出</summary>
+    <pre class="log-box" id="stderr-tail">{{ stderr_tail }}</pre>
+  </details>
+</section>
+
+{% if summary_view %}
+<section class="card results-head">
+  <h2>结果概览</h2>
+  {% if summary_view.status != 'ok' %}
+    <p class="error-message">
+      引擎报告的错误：
+      {{ summary_view.error.message if summary_view.error and summary_view.error.message else '未知错误' }}
+      {% if summary_view.error and summary_view.error.code %}（<code>{{ summary_view.error.code }}</code>）{% endif %}
+    </p>
+  {% endif %}
+
+  <div class="stats-grid">
+    {% for label, value in summary_view.stat_cards %}
+    <div class="stat-card">
+      <div class="stat-label">{{ label }}</div>
+      <div class="stat-value">{{ value | fmt }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h3>输入结构信息</h3>
+      <dl class="meta-grid">
+        <dt>结构</dt><dd>{{ summary_view.input.structure or '—' }}</dd>
+        <dt>超胞</dt><dd>{{ summary_view.input.supercell | fmt }}</dd>
+        <dt>母体化学式 host</dt><dd>{{ summary_view.input.host or '—' }}</dd>
+        <dt>空间群</dt><dd>{{ summary_view.input.spacegroup or '—' }}</dd>
+        <dt>空间群编号</dt><dd>{{ summary_view.input.it_number | fmt }}</dd>
+        <dt>母胞 Sr 位点数</dt><dd>{{ summary_view.input.n_sr_parent | fmt }}</dd>
+      </dl>
+    </div>
+    <div>
+      <h3>掺杂与补偿</h3>
+      <dl class="meta-grid">
+        <dt>补偿方式</dt>
+        <dd>{{ compensation_labels.get(summary_view.doping.compensation, summary_view.doping.compensation or '—') }}</dd>
+        <dt>请求掺杂</dt><dd>{{ summary_view.doping.requested | fmt }}</dd>
+        <dt>实际计数 counts</dt><dd>{{ summary_view.doping.counts | fmt }}</dd>
+        <dt>空位数</dt><dd>{{ summary_view.doping.vacancies | fmt }}</dd>
+        <dt>净电荷</dt><dd>{{ summary_view.doping.net_charge | fmt }}</dd>
+        <dt>说明</dt><dd>{{ summary_view.doping.messages | fmt }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  {% if summary_view.warnings %}
+  <section class="warning-card inline-warning">
+    <h3>警告</h3>
+    <ul class="warning-list">
+      {% for item in summary_view.warnings %}<li>{{ item }}</li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Sr 位点分类</h2>
+  {% if summary_view.classes %}
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>编号</th><th>Wyckoff</th><th>多重度</th><th>配位数 CN</th>
+          <th>平均键长 (Å)</th><th>最短键长 (Å)</th><th>最长键长 (Å)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cls in summary_view.classes %}
+        <tr>
+          <td>{{ cls.id | fmt }}</td>
+          <td>{{ cls.wyckoff | fmt }}</td>
+          <td>{{ cls.multiplicity | fmt }}</td>
+          <td>{{ cls.cn | fmt }}</td>
+          <td>{{ cls.mean_bond | fmt }}</td>
+          <td>{{ cls.min_bond | fmt }}</td>
+          <td>{{ cls.max_bond | fmt }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="hint">没有位点分类数据。</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>构型列表（共 {{ summary_view.configs | length }} 个）</h2>
+  {% if summary_view.configs | length > 300 %}
+  <p class="hint">构型过多，本页仅显示前 300 个；完整数据请下载 CSV / ZIP。</p>
+  {% endif %}
+  {% if summary_view.configs %}
+  <div class="table-scroll">
+    <table class="data-table configs-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>签名</th><th>简并度</th><th>化学式</th>
+          <th>空间群</th><th>净电荷</th><th>各位点占据</th><th>结构文件</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cfg in summary_view.configs[:300] %}
+        <tr>
+          <td>{{ cfg.id | fmt }}</td>
+          <td><code>{{ cfg.signature_short | fmt }}</code></td>
+          <td>{{ cfg.degeneracy | fmt }}</td>
+          <td>{{ cfg.formula | fmt }}</td>
+          <td>{{ cfg.spacegroup | fmt }}{% if cfg.spacegroup_number %} ({{ cfg.spacegroup_number }}){% endif %}</td>
+          <td>{{ cfg.net_charge | fmt }}</td>
+          <td class="occ-cell">{{ cfg._occ_text }}</td>
+          <td class="files-cell">
+            {% for link in cfg._file_links %}
+              <a class="file-link" href="{{ url_for('download_file', job_id=job_id, relpath=link.rel) }}">{{ link.name }}</a>
+            {% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="hint">没有构型数据。</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>下载</h2>
+  <div class="download-grid">
+    <a class="button primary" href="{{ url_for('download_zip', job_id=job_id) }}">下载整个运行目录 (ZIP)</a>
+    {% for link in summary_view.links %}
+      <a class="button" href="{{ url_for('download_file', job_id=job_id, relpath=link.rel) }}">{{ link.label }}</a>
+    {% endfor %}
+  </div>
+  {% if output_files.total %}
+  <details>
+    <summary>运行目录文件（{{ output_files.total }} 个{% if output_files.truncated %}，仅列出前 {{ output_files.files | length }} 个{% endif %}）</summary>
+    <ul class="file-list">
+      {% for file in output_files.files %}
+      <li>
+        <a href="{{ url_for('download_file', job_id=job_id, relpath=file.rel) }}">{{ file.rel }}</a>
+        <span class="file-size">{{ file.size_h }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='job.js') }}"></script>
+{% endblock %}

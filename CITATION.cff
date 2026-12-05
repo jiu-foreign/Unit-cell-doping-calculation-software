@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use CellDopeEnum in academic work, please cite this repository."
+title: "CellDopeEnum: cell-plugin based symmetry-enumerated doping configuration generator"
+version: 1.2.0
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/jiu-foreign/Unit-cell-doping-calculation-software"
+type: software
+authors:
+  - family-names: "Contributors"
+    given-names: "CellDopeEnum"
+abstract: >-
+  CellDopeEnum generates symmetry-inequivalent substitutional doping configurations for crystalline
+  materials using a concrete-cell plugin architecture (built-in Sr3SiO5 and YAG). It supports manual
+  supercells with fixed dopant counts and concentration-driven automatic supercell selection, with
+  charge-compensation planning and deterministic representative enumeration.
+keywords:
+  - materials science
+  - doping
+  - symmetry
+  - crystallography
+  - pymatgen
+  - spglib

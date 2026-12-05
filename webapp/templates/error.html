@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Sr3SiO5 掺杂构型枚举</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <h1>Sr<sub>3</sub>SiO<sub>5</sub> 掺杂构型枚举</h1>
+      </div>
+      <nav class="site-nav"><a href="{{ url_for('index') }}">新建任务</a></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="card error-card">
+      <h2>{{ title }}</h2>
+      <p>{{ message }}</p>
+      <p><a class="button" href="{{ url_for('index') }}">返回首页</a></p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">本工具仅在本机运行（127.0.0.1），不会访问互联网。</div>
+  </footer>
+</body>
+</html>
