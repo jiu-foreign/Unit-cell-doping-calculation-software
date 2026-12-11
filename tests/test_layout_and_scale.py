@@ -82,9 +82,11 @@ def test_class_skeleton_fallback_for_astronomical_space(tmp_path):
     assert stats["mode"] == "class-skeleton"
     assert stats["truncated"] is True
     assert stats["raw_combinations"] == 132_601_016_340  # C(96, 8)
-    # 9 class distributions of 8 Ba over the two Sr classes.
-    assert stats["output_rows"] == 9
-    assert len(summary["configs"]) == 9
+    # 9 class distributions of 8 Ba over the two Sr classes; v1.3 emits up to
+    # three deterministic placements per class vector by default.
+    assert stats["output_rows"] == 27
+    assert stats["skeleton_variants"] == 3
+    assert len(summary["configs"]) == 27
     assert (out / "report.md").is_file()
     report = (out / "report.md").read_text(encoding="utf-8")
     assert "类分布骨架" in report

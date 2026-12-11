@@ -47,6 +47,7 @@ class EnumResult:
     max_subset_combinations_seen: int = 0
     subset_guard_bypassed: bool = False
     mode: str = "prefix"
+    skeleton_variants: int = 1
 
 
 def multinomial_count(n_sites: int, counts: dict[int, int]) -> int:
@@ -94,14 +95,19 @@ def enumerate_class_skeleton(
     label_counts: dict[int, int],
     class_of_site: np.ndarray,
     max_output: int = 0,
+    variants_per_vector: int = 1,
 ) -> EnumResult:
-    """One representative per *class-occupancy vector* (coarse-grained set).
+    """Representatives per *class-occupancy vector* (coarse-grained set).
 
-    Used when the full combination space is astronomically larger than anything
-    that could be written out (e.g. 8 dopants among 72 sites).  This is NOT a
-    uniform/random sample and NOT a complete orbit enumeration: for every
-    distribution of each dopant count over the parent Sr site classes, one
-    deterministic structure is generated.  The report labels this clearly.
+    For every distribution of each dopant count over the parent site classes,
+    one deterministic structure is generated.  With ``variants_per_vector > 1``
+    the function additionally emits up to that many distinct-orbit placements
+    for the same class-occupancy vector (deterministic rotations of the
+    intra-class filling order).  The raw and Burnside totals are unchanged;
+    only the number of written representative structures increases.
+
+    This is NOT a uniform/random sample and NOT a complete orbit enumeration.
+    The report labels this clearly.
     """
     labels = sorted(
         [(int(lab), int(cnt)) for lab, cnt in label_counts.items() if lab != 0 and cnt > 0],
@@ -140,36 +146,57 @@ def enumerate_class_skeleton(
     collect(0, [])
     vectors.sort()
     vector_total = len(vectors)
-    if max_output and vector_total > max_output:
+    variants_per_vector = max(1, int(variants_per_vector))
+    if variants_per_vector == 1 and max_output and vector_total > max_output:
+        # Backwards-compatible behaviour: one structure per vector, cap vectors.
         vectors = vectors[:max_output]
 
     records: list[ConfigRecord] = []
     seen: set[str] = set()
     hist: Counter = Counter()
+    attempts_per_vector = 1 if variants_per_vector == 1 else max(8, variants_per_vector * 4)
     for vec in vectors:
-        assignment = np.zeros(n_sites, dtype=np.int64)
-        for class_pos, cid in enumerate(class_ids):
-            sites = np.where(class_of_site == cid)[0]
-            offset = 0
-            for label, counts in labels:
-                n = vec[labels.index((label, counts))][class_pos]
-                if n:
-                    assignment[sites[offset : offset + n]] = label
-                    offset += n
-        sig_bytes, sig_text, degeneracy = canonical_signature(assignment, perms)
-        if sig_text in seen:  # pragma: no cover - class vectors are distinct
-            continue
-        seen.add(sig_text)
-        hist[int(degeneracy)] += 1
-        records.append(
-            ConfigRecord(
-                index=len(records) + 1,
-                assignment=assignment,
-                degeneracy=int(degeneracy),
-                signature=sig_text,
-                signature_short=signature_short(sig_bytes),
+        if max_output and len(records) >= max_output:
+            break
+        added_for_vector = 0
+        for attempt in range(attempts_per_vector):
+            if max_output and len(records) >= max_output:
+                break
+            assignment = np.zeros(n_sites, dtype=np.int64)
+            for class_pos, cid in enumerate(class_ids):
+                sites = np.where(class_of_site == cid)[0]
+                order = sites
+                if attempt:
+                    # Deterministic, reversible ways to place the same label
+                    # blocks inside a site class: rotate, and occasionally
+                    # reverse, instead of always taking the first sites.
+                    shift = (attempt * (class_pos + 1) * 3) % len(sites)
+                    order = np.roll(sites, shift)
+                    if attempt % 3 == 2:
+                        order = order[::-1]
+                offset = 0
+                for label_pos, (label, _counts) in enumerate(labels):
+                    n = vec[label_pos][class_pos]
+                    if n:
+                        assignment[order[offset : offset + n]] = label
+                        offset += n
+            sig_bytes, sig_text, degeneracy = canonical_signature(assignment, perms)
+            if sig_text in seen:
+                continue
+            seen.add(sig_text)
+            hist[int(degeneracy)] += 1
+            records.append(
+                ConfigRecord(
+                    index=len(records) + 1,
+                    assignment=assignment,
+                    degeneracy=int(degeneracy),
+                    signature=sig_text,
+                    signature_short=signature_short(sig_bytes),
+                )
             )
-        )
+            added_for_vector += 1
+            if added_for_vector >= variants_per_vector:
+                break
     return EnumResult(
         records=records,
         raw_total=int(raw_total),
@@ -183,6 +210,7 @@ def enumerate_class_skeleton(
         max_subset_combinations_seen=0,
         subset_guard_bypassed=True,
         mode="class-skeleton",
+        skeleton_variants=variants_per_vector,
     )
 
 

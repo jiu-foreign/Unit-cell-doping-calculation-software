@@ -1,4 +1,4 @@
-﻿"""Main Tkinter window for the CellDopeEnum doping-configuration enumerator.
+"""Main Tkinter window for the CellDopeEnum doping-configuration enumerator.
 
 Design goals
 ------------
@@ -223,6 +223,7 @@ class DesktopApp(ttk.Frame):
         self._advanced_open = True
 
         self.adv_max_output_var = tk.StringVar(value="")
+        self.adv_skeleton_variants_var = tk.StringVar(value="3")
         self.adv_max_combinations_var = tk.StringVar(value="")
         self.adv_symprec_var = tk.StringVar(value="")
         self.adv_cn_cutoff_var = tk.StringVar(value="")
@@ -681,6 +682,7 @@ class DesktopApp(ttk.Frame):
         self.advanced_entries: dict[str, ttk.Entry] = {}
         advanced_fields = (
             ("max_output", "最大输出构型数", "留空=全量输出"),
+            ("skeleton_variants", "类骨架每向量结构数", "默认 3；1=旧行为"),
             ("max_combinations", "最大组合数", "留空=1e7"),
             ("symprec", "对称性容差 symprec", "留空=1e-3 Å"),
             ("cn_cutoff", "Sr-O 配位数截断", "留空=3.05 Å"),
@@ -701,6 +703,9 @@ class DesktopApp(ttk.Frame):
             self.advanced_entries[key] = entry
             row_index += 1
         self.advanced_entries["max_output"].configure(textvariable=self.adv_max_output_var)
+        self.advanced_entries["skeleton_variants"].configure(
+            textvariable=self.adv_skeleton_variants_var
+        )
         self.advanced_entries["max_combinations"].configure(
             textvariable=self.adv_max_combinations_var
         )
@@ -1246,6 +1251,7 @@ class DesktopApp(ttk.Frame):
             "geometry_only": bool(self.geometry_only_var.get()),
             "advanced": {
                 "max_output": self.adv_max_output_var.get(),
+                "skeleton_variants": self.adv_skeleton_variants_var.get(),
                 "max_combinations": self.adv_max_combinations_var.get(),
                 "symprec": self.adv_symprec_var.get(),
                 "cn_cutoff": self.adv_cn_cutoff_var.get(),

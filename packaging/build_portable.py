@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python
 """Build the stand-alone Windows portable distribution.
 
 Creates, using PyInstaller (already required only on the build machine):
@@ -8,7 +8,7 @@ Creates, using PyInstaller (already required only on the build machine):
         engine/CellDopeEnum_Engine.exe   enumeration engine (console, one-file)
         examples/...
         README.md, docs/..., 使用说明.txt
-    dist/CellDopeEnum_Portable_v1.2.0.zip
+    dist/CellDopeEnum_Portable_v1.3.0.zip
 
 Users of the portable folder need no Python / pip: double-click
 ``CellDopeEnum.exe``.
@@ -38,9 +38,9 @@ ICON = PACKAGING / "app.ico"
 BUILD = ROOT / "build"
 DIST_PORTABLE = ROOT / "dist_portable"
 STAGE = DIST_PORTABLE / "CellDopeEnum_Portable"
-ZIP_PATH = ROOT / "dist" / "CellDopeEnum_Portable_v1.2.0.zip"
+ZIP_PATH = ROOT / "dist" / "CellDopeEnum_Portable_v1.3.0.zip"
 
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.0"
 
 
 def run(cmd: list[str], cwd: Path = ROOT) -> None:

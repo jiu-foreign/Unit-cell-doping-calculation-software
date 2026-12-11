@@ -341,8 +341,14 @@ def _write_xsd_template(
         f'NumDefects="3">'
     )
     for idx, (el, f) in enumerate(zip(elements, frac)):
+        # Materials Studio shows element-symbol labels when an
+        # AnnotationProperty with Values="ElementSymbol" is attached to the
+        # atom.  Add one for every atom (the same effect as selecting
+        # Label -> ElementSymbol in the Materials Studio label dialog).
+        label_id = ann_id + 1 + idx
         out.append(
             f'\t\t\t\t\t\t<Atom3d ID="{ids_atoms[idx]}" Mapping="{im_id}" Parent="2" '
+            f'Children="{label_id}" '
             f'Name="{_xml_escape(el)}{idx + 1}" DisplayStyle="Ball and Stick" '
             f'XYZ="{_vec3(f)}" TemperatureType="Isotropic" '
             f'AnisotropicTemperature="0,0,0,0,0,0,0,0,0" Components="{_xml_escape(el)}"/>'
@@ -364,6 +370,13 @@ def _write_xsd_template(
         f'\t\t\t\t\t\t<AnnotationProperty ID="{ann_id}" Parent="4" DisplayStyle="Annotation" '
         f'Color="255,255,255,255" Values="ElementName" CustomText="" Movable="1"/>'
     )
+    for idx, atom_id in enumerate(ids_atoms):
+        label_id = ann_id + 1 + idx
+        out.append(
+            f'\t\t\t\t\t\t<AnnotationProperty ID="{label_id}" Parent="{atom_id}" '
+            f'DisplayStyle="Annotation" Color="255,255,255,255" '
+            f'Values="ElementSymbol" CustomText="" Movable="1"/>'
+        )
     out.append("\t\t\t\t\t</IdentityMapping>")
     out.append("\t\t\t\t\t<MappingRepairs NumRepairs=\"0\"/>")
     out.append("\t\t\t\t</MappingFamily>")

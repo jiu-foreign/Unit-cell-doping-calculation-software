@@ -1,7 +1,7 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python
 """Build the source + docs distribution zip (without runs/build artifacts).
 
-Creates ``dist/CellDopeEnum_Source_v1.2.0.zip`` containing:
+Creates ``dist/CellDopeEnum_Source_v1.3.0.zip`` containing:
 
     CellDopeEnum_Source/
         dopenum/  desktop/  webapp/
@@ -23,7 +23,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ZIP_PATH = ROOT / "dist" / "CellDopeEnum_Source_v1.2.0.zip"
+ZIP_PATH = ROOT / "dist" / "CellDopeEnum_Source_v1.3.0.zip"
 
 EXCLUDE_DIRS = {
     "build",

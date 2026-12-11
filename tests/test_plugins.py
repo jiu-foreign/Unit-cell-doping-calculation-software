@@ -213,3 +213,41 @@ def test_auto_supercell_requires_concentration(tmp_path):
     )
     assert proc.returncode == 2
     assert summary_of(out)["error"]["code"] == "AUTOCELL_NO_CONCENTRATION"
+
+def test_xsd_embeds_element_symbol_labels(tmp_path):
+    """Materials Studio must open the XSD with ElementSymbol labels attached."""
+    import xml.etree.ElementTree as ET
+
+    out = tmp_path / "yag_labels"
+    proc = run_engine(
+        "--structure", str(YAG), "--supercell", "1", "1", "1",
+        "--dopant", "Ce3+=1", "--compensation", "none",
+        "--out", str(out), "--overwrite", "--formats", "xsd",
+    )
+    assert proc.returncode == 0, proc.stderr[-2000:]
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    xsd = out / summary["configs"][0]["files"][0]
+    assert xsd.suffix == ".xsd" and xsd.is_file()
+
+    root = ET.parse(xsd).getroot()
+    atoms = {a.get("ID"): a for a in root.iter("Atom3d")}
+    annotations = list(root.iter("AnnotationProperty"))
+    by_parent = {}
+    for ann in annotations:
+        by_parent.setdefault(ann.get("Parent"), []).append(ann)
+
+    assert atoms
+    assert len(annotations) == len(atoms) + 1  # one extra ElementName label
+    assert any(a.get("Values") == "ElementSymbol" for a in annotations)
+    for atom_id, atom in atoms.items():
+        child = atom.get("Children")
+        assert child is not None, atom_id
+        labels = by_parent.get(atom_id, [])
+        assert any(a.get("ID") == child and a.get("Values") == "ElementSymbol"
+                   for a in labels), (atom_id, child, labels)
+
+    ce_atoms = [a for a in atoms.values() if a.get("Components") == "Ce"]
+    assert ce_atoms, "Ce dopant atoms missing"
+    for atom in ce_atoms:
+        labels = by_parent.get(atom.get("ID"), [])
+        assert any(a.get("Values") == "ElementSymbol" for a in labels)

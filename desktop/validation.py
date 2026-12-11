@@ -16,6 +16,7 @@ The GUI collects a plain-dict *form state*::
         "geometry_only": False,
         "advanced": {
             "max_output": "",          # empty -> engine default (all)
+            "skeleton_variants": "3",  # class-skeleton: structures per class vector
             "max_combinations": "",    # empty -> engine default (1e7)
             "symprec": "",             # empty -> 1e-3
             "cn_cutoff": "",           # empty -> 3.05
@@ -400,6 +401,13 @@ def validate_form(state: dict) -> tuple[dict | None, list[str]]:
     max_output = _parse_optional_int(
         advanced_raw.get("max_output", ""), "最大输出构型数", errors, minimum=1
     )
+    skeleton_variants = _parse_optional_int(
+        advanced_raw.get("skeleton_variants", "3"),
+        "类骨架每向量结构数",
+        errors,
+        minimum=1,
+        maximum=50,
+    )
     max_combinations = _parse_optional_float(
         advanced_raw.get("max_combinations", ""),
         "最大组合数",
@@ -449,6 +457,7 @@ def validate_form(state: dict) -> tuple[dict | None, list[str]]:
         "compensation": compensation,
         "advanced": {
             "max_output": max_output,
+            "skeleton_variants": skeleton_variants,
             "max_combinations": max_combinations,
             "symprec": symprec,
             "cn_cutoff": cn_cutoff,
@@ -490,6 +499,8 @@ def build_command(
     advanced = params["advanced"]
     if advanced.get("max_output") is not None:
         cmd += ["--max-output", str(int(advanced["max_output"]))]
+    if advanced.get("skeleton_variants") is not None:
+        cmd += ["--skeleton-variants", str(int(advanced["skeleton_variants"]))]
     if advanced.get("max_combinations") is not None:
         cmd += ["--max-combinations", _format_float(advanced["max_combinations"])]
     if advanced.get("symprec") is not None:

@@ -3,7 +3,7 @@
 **Cell-plugin based, symmetry-enumerated doping configuration generator for crystalline materials.**
 
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-64%20passed-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-65%20passed-brightgreen)](tests/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Offline](https://img.shields.io/badge/network-not%20required-success)](#scientific-scope--limitations)
 
@@ -31,7 +31,10 @@ in plugin directories under `plugins/<id>/`.
 - **Charge-aware** — Kröger–Vink effective-charge model, host-site vacancies, Li/Na/K compensation,
   or explicit geometry-only neutral/non-neutral models.
 - **Deterministic representative sets** — class-occupancy skeletons when the full space is enormous;
-  reports clearly mark non-exhaustive runs.
+  each vector can emit up to 3 structures (`--skeleton-variants`), and reports clearly mark
+  non-exhaustive runs.
+- **Materials Studio labels** — XSD structures carry ElementSymbol annotations for every atom, so
+  dopants show Ce/Eu/Ba symbols directly when opened in Materials Studio.
 - **Desktop + CLI** — native Tkinter GUI and a scriptable CLI producing identical results.
 - **Offline and self-contained** — no network, no AI service, no Materials Studio COM dependency.
 
@@ -117,6 +120,7 @@ are intentionally not committed to the repository.
 | Force a plugin | `--plugin yag` |
 | Allow non-neutral geometry | `--geometry-only` |
 | Truncation strategy | `--truncation-strategy auto` / `prefix` / `class-skeleton` |
+| Skeleton structures per class vector | `--skeleton-variants 3` (1 = old one-per-vector behaviour) |
 
 Run `python run_enum.py --help` for all options. Full manual: **[docs/cli_usage.md](docs/cli_usage.md)**.
 
@@ -128,7 +132,7 @@ Each run creates a self-documenting directory:
 runs/<run>/
   report.md               # Chinese report: host, site classes, supercell choice, charge, enumeration
   configurations.csv      # one row per configuration: formula, space group, occupancy, distances, ...
-  structures/             # CIF / XSD / POSCAR structures
+  structures/             # CIF / XSD / POSCAR; XSD atoms carry ElementSymbol labels
   summary.json            # machine-readable summary incl. supercell_selection for auto mode
   run.log
 ```
@@ -207,7 +211,7 @@ If you use CellDopeEnum in academic work, cite the repository (see [CITATION.cff
   title  = {CellDopeEnum: cell-plugin based symmetry-enumerated doping configuration generator},
   author = {CellDopeEnum contributors},
   year   = {2026},
-  version = {1.2.0},
+  version = {1.3.0},
   url    = {https://github.com/jiu-foreign/Unit-cell-doping-calculation-software}
 }
 ```

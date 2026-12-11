@@ -40,6 +40,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--out", required=True)
     parser.add_argument("--json-summary", required=True)
     parser.add_argument("--max-output", type=int, default=None)
+    parser.add_argument("--skeleton-variants", type=int, default=None)
     parser.add_argument("--max-combinations", type=float, default=None)
     parser.add_argument("--symprec", type=float, default=None)
     parser.add_argument("--cn-cutoff", type=float, default=None)

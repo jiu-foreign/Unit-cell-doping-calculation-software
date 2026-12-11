@@ -450,11 +450,13 @@ def run(args) -> int:
 
         if use_skeleton:
             skeleton_cap = args.max_output if args.max_output else 5000
+            variants = max(1, int(getattr(args, "skeleton_variants", 3)))
             LOGGER.warning(
                 "组合空间过大（单步需检查 %s 个子集），改用「类分布骨架」输出："
-                "对每个母体 Sr 位点类的占用向量生成一套代表构型（确定性，非随机抽样，"
-                "非全量穷举）。",
+                "对每个母体 Sr 位点类的占用向量生成最多 %d 套确定性代表构型"
+                "（非随机抽样，非全量穷举）。",
                 f"{first_combo:.3g}",
+                variants,
             )
             enum = enumerate_class_skeleton(
                 perms,
@@ -462,6 +464,7 @@ def run(args) -> int:
                 label_counts,
                 class_of_site,
                 max_output=skeleton_cap,
+                variants_per_vector=variants,
             )
         else:
             enum = enumerate_configurations(
@@ -868,6 +871,7 @@ def run(args) -> int:
                     "subset_guard_bypassed": bool(enum.subset_guard_bypassed),
                     "max_subset_combinations_seen": int(enum.max_subset_combinations_seen),
                     "mode": getattr(enum, "mode", "prefix"),
+                    "skeleton_variants": int(getattr(enum, "skeleton_variants", 1)),
                 },
                 "classes": [
                     {
@@ -1062,6 +1066,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="最多输出 N 套（0=全量；截断时报告会标注非全量穷举）",
     )
     parser.add_argument(
+        "--skeleton-variants", type=int, default=3,
+        help=(
+            "class-skeleton 模式下每个类占用向量最多输出的结构数（默认 3；"
+            "1=旧版每向量一套；只增加输出，不改变原始/唯一构型计数与电荷计算）"
+        ),
+    )
+    parser.add_argument(
         "--symprec", type=float, default=1e-3,
         help="spglib 对称性容差 A（默认 1e-3；报告会写明）",
     )
@@ -1085,7 +1096,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["auto", "prefix", "class-skeleton"],
         help=(
             "超大规模时的截断策略：auto=前缀枚举，组合过大时自动改类分布骨架；"
-            "prefix=仅输出枚举树前缀；class-skeleton=每个母体可替代位点类占用向量一套代表"
+            "prefix=仅输出枚举树前缀；class-skeleton=每个母体可替代位点类占用向量最多 N 套代表（N 由 --skeleton-variants 控制）"
         ),
     )
     parser.add_argument(

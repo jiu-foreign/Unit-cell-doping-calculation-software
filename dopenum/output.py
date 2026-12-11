@@ -282,10 +282,18 @@ def write_report(path: Path, ctx: dict, rows: list[dict], validation: dict) -> N
             "仍基于完整组合空间计算，但逐套指纹/简并度只覆盖写出的子集。")
     if getattr(enum, "mode", "prefix") == "class-skeleton":
         add("")
+        variants = int(getattr(enum, "skeleton_variants", 1))
         add("> **输出模式：类分布骨架（class-skeleton）。** 完整组合空间远大于可写出的规模，"
             f"本模式对**每个母体 {sub} 位点类的掺杂占用向量**（例如按类分布计数、"
-            "几个落在 4c）生成一套确定性代表构型；同一类向量内部的位点排列未被穷举。"
-            "这是确定性的粗粒化代表集，**不是**随机抽样，也**不是**全量对称不等价构型。")
+            "几个落在 4c）生成确定性代表构型；同一类向量内部的位点排列未被穷举。"
+            + (
+                f"本次每个类占用向量最多输出 **{variants}** 套结构：首套为按位点顺序的"
+                "基准代表，其余为同向量内确定性的旋转/反向填充变体（canonical signature "
+                "互不相同，属于不同轨道；不是随机抽样，也不是全量穷举）。"
+                if variants > 1 else
+                "每个类占用向量只输出一套代表构型（旧版行为）。"
+            )
+            + "这是确定性的粗粒化代表集，**不是**随机抽样，也**不是**全量对称不等价构型。")
     if getattr(enum, "subset_guard_bypassed", False):
         add("")
         add("> **规模警告：组合空间极大。** 单步 k-子集检查数超过常规保护阈值，"

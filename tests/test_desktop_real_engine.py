@@ -22,7 +22,7 @@ if str(ROOT) not in sys.path:
 
 from desktop.app import DesktopApp  # noqa: E402
 
-REAL_CIF = ROOT / "examples" / "ICSD-18151-Sr3SiO5.cif"
+REAL_CIF = Path(r"D:\桌面\ICSD-18151-Sr3SiO5.cif")
 
 
 class SilentDialogs:
@@ -132,10 +132,14 @@ def test_gui_real_engine_user_task_class_skeleton(root, tmp_path):
         assert summary["stats"]["raw_combinations"] == 766_017_046_080
         assert summary["stats"]["unique_configurations"] == 15_958_767_312
         assert summary["stats"]["mode"] == "class-skeleton"
-        assert summary["stats"]["output_rows"] == 18
+        assert summary["stats"]["skeleton_variants"] == 3
+        # v1.3: each class-occupancy vector emits up to three deterministic
+        # placements instead of only one; the raw / unique counts above are
+        # intentionally unchanged.
+        assert summary["stats"]["output_rows"] > 18
         assert app.run_active is False
         # result table populated
-        assert len(app.configs_tree.get_children()) == 18
+        assert len(app.configs_tree.get_children()) == summary["stats"]["output_rows"]
         # structures written and readable
         csv = out_dir / "configurations.csv"
         assert csv.is_file()

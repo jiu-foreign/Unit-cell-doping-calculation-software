@@ -5,9 +5,9 @@
 [docs/algorithm.md](algorithm.md)；桌面版界面见 [docs/desktop_usage.md](desktop_usage.md)；
 可选旧版 Web 界面见 [docs/web_ui.md](web_ui.md)。
 
-- 项目根目录（下文命令均在此运行）：`<repo-root>`
+- 项目根目录（下文命令均在此运行）：`D:\CellDopeEnum_Project\02_Source_Code`
 - 引擎入口：`python run_enum.py`
-- 版本：`python run_enum.py --version` → `dopenum 1.2.0`
+- 版本：`python run_enum.py --version` → `dopenum 1.3.0`
 
 ---
 
@@ -32,14 +32,14 @@ CLI（`python run_enum.py`）适合批处理、脚本、论文复现和服务器
 
 ## 1. 环境与安装
 
-**桌面版便携包无需 Python/pip**：解压 `CellDopeEnum_Portable_v1.2.0.zip` 后双击
+**桌面版便携包无需 Python/pip**：解压 `CellDopeEnum_Portable_v1.0.zip` 后双击
 `CellDopeEnum.exe` 即可（详见 [docs/desktop_usage.md](desktop_usage.md)）。以下安装步骤只用于
 **源码运行/命令行运行**。
 
 要求 Python 3.14（Python ≥3.10 的 64 位版本一般也可），仅需引擎依赖：
 
 ```bat
-cd /d <repo-root>
+cd /d D:\CellDopeEnum_Project\02_Source_Code
 python -m pip install -r requirements.txt
 python run_enum.py --help
 ```
@@ -101,14 +101,15 @@ python run_enum.py --structure .\my_input --supercell 2 2 2 ^
 | `--out` | 目录路径 | `runs/run_<时间戳>` | 输出运行目录；会自动创建。 |
 | `--json-summary` | 文件路径 | 无 | 另存 `summary.json`；无论是否指定，`<out>/summary.json` 都会尽量写出（指定路径与默认路径不同时两处都写）。 |
 | `--max-combinations` | 浮点数 | `1e7` | **原始组合总数**上限（未对称约化的标签分配数）。超过则以 `COMBINATION_LIMIT` 退出。 |
-| `--max-output` | 整数 | `0`（全量） | 最多枚举到 N 个对称轨道代表后停止写出，`0` = 全量。截断时 `summary.json` 的 `truncated=true`，报告顶部有醒目警告。注意：**指纹合并后最终 CSV 行数可能少于 N**（见第 5.2 节）；组合空间离奇大时的行为还受 `--truncation-strategy` 控制（见第 4.4 节）。 |
+| `--max-output` | 整数 | `0`（全量） | 最多枚举到 N 个对称轨道代表后停止写出，`0` = 全量。截断时 `summary.json` 的 `truncated=true`，报告顶部有醒目警告。注意：**指纹合并后最终 CSV 行数可能少于 N**（见第 5.2 节）；组合空间离奇大时的行为还受 `--truncation-strategy` 控制（见第 4.6 节）。 |
+| `--skeleton-variants` | 整数 | `3` | 仅 `class-skeleton`：每个类占用向量最多输出 N 套结构（1=旧版每向量一套）。只增加输出，不改变原始组合数、Burnside 唯一数、电荷/补偿计算。 |
 | `--plugin ID` | 字符串 | 自动匹配 | 强制指定具体晶胞插件（如 `sr3sio5` / `yag`）；不填则由组成+约化比+空间群自动匹配。 |
 | `--list-plugins` | 开关 | — | 列出可用晶胞插件后退出。 |
 | `--auto-supercell` | 开关 | 关闭 | 浓度模式自动扩胞（与 `--supercell` 互斥；只给 at% 浓度且省略 `--supercell` 时自动启用）。 |
 | `--concentration-tolerance` | 浮点数 | `0.05` | 自动扩胞允许的浓度偏差（at%，0 = 必须精确）。 |
 | `--auto-max-cells` | 整数 | `20` | 自动扩胞最多搜索的母体单胞数。 |
 | `--auto-max-sites` | 整数 | `600` | 自动扩胞允许的最大可替代位点数。 |
-| `--truncation-strategy` | `auto` / `prefix` / `class-skeleton` | `auto` | 超大组合空间的截断策略：`auto`=前缀枚举，单步 k-子集检查 > 5,000,000 时自动改类分布骨架；`prefix`=只用前缀枚举；`class-skeleton`=每个母体可替代位点类占用向量一套**确定性代表**（非随机、非全量穷举，会跳过 `--max-combinations` 检查）。详见第 4.4 节。 |
+| `--truncation-strategy` | `auto` / `prefix` / `class-skeleton` | `auto` | 超大组合空间的截断策略：`auto`=前缀枚举，单步 k-子集检查 > 5,000,000 时自动改类分布骨架；`prefix`=只用前缀枚举；`class-skeleton`=每个母体可替代位点类占用向量最多 N 套**确定性代表**（N=`--skeleton-variants`，默认 3；非随机、非全量穷举，会跳过 `--max-combinations` 检查）。详见第 4.6 节。 |
 | `--symprec` | 浮点数（Å） | `1e-3` | spglib 对称性容差；同时用于位点分类、对称群构造和掺杂后剩余空间群判定。改变它会改变唯一构型数，报告/CSV 均以此参数为准。 |
 | `--cn-cutoff` | 浮点数（Å） | `3.05` | Sr–O 配位距离截断；只影响 CN/键长等几何统计，不影响对称群与构型数。 |
 | `--formats` | 逗号分隔 | `cif,xsd,poscar` | 每套构型写出的结构格式，可选任意组合；`poscar` 输出扩展名为 `.vasp`。 |
@@ -247,7 +248,7 @@ raw = n_sr! / ( n_Sr_host! · n_Eu! · n_Ba! · … · n_V_Sr! )
    `--max-output` 限制写出的结构数量（报告会自动标注「截断，非全量穷举」）；
 4. 全量输出超过 20000 套时程序会以 `OUTPUT_TOO_LARGE` 停止，此时也需 `--max-output`；
 5. 单个标签的「从剩余位点选 k 个」子集检查数有硬上限（`C(n,k) > 5,000,000`）：
-   `auto` 会在此条件下自动改用 `class-skeleton`（见第 4.4 节）；`prefix` 若给了
+   `auto` 会在此条件下自动改用 `class-skeleton`（见第 4.6 节）；`prefix` 若给了
    `--max-output` 可做惰性前缀枚举，否则报 `ENUMERATION_SCALE`；大浓度/大超胞应降低
    掺杂数或扩胞倍数；
 6. `--max-output` 截断时只写前 N 套枚举代表，简并度/组合统计仍基于完整组合空间；
@@ -305,13 +306,14 @@ YAG 中 Ba²⁺ 等非等价价态默认会报 `CHARGE_NONNEUTRAL`（这是如�
 |---|---|
 | `auto`（默认） | 正常使用前缀枚举；枚举前若**第一个标签的单步 k-子集检查数 `C(n_sr,k) > 5,000,000`**，自动改用 `class-skeleton`（**不需要** `--max-output`；未给时骨架最多输出 5000 套） |
 | `prefix` | 只用前缀枚举，不切换骨架；若某步 `C(n,k) > 5,000,000`：给了 `--max-output` 时按**惰性前缀枚举**（只生成前 N 个对称轨道代表后停止，`subset_guard_bypassed=true`）；没给 `--max-output` 时抛 `ENUMERATION_SCALE`（退出码 2） |
-| `class-skeleton` | 强制使用类分布骨架：对**每个母体可替代位点类占用向量**生成一套代表构型（向量按字典序、受 `--max-output` 截断；未给时最多 5000 套）。**会跳过 `--max-combinations` 检查**（因为不枚举原始组合；Burnside 唯一构型数仍精确计算）。**这是确定性代表，不是随机抽样，也不是全量穷举**；报告与 `summary.json` 会明确标注 |
+| `class-skeleton` | 强制使用类分布骨架：对**每个母体 Sr 位点类占用向量**生成最多 N 套代表构型（N=`--skeleton-variants`，默认 3；1=旧版每向量一套）。向量按字典序，`--max-output` 限制最终结构数（未给时最多 5000 套）。**会跳过 `--max-combinations` 检查**（因为不枚举原始组合；Burnside 唯一构型数仍精确计算）。**这是确定性代表，不是随机抽样，也不是全量穷举**；报告与 `summary.json` 会明确标注 |
 
 `class-skeleton` 的要点：
 
-- 「一个占用向量」= 每种掺杂/空位标签在母体可替代位点类（class）上分别占几个位点；
-- 每个向量只生成 1 套结构，位点按类的固定顺序填充，因此结果是确定的（同一输入/参数
-  可复现），但**不代表该类分布下的所有对称轨道**；
+- 「一个占用向量」= 每种掺杂/空位标签在母体 Sr 位点类（class）上分别占几个位点；
+- 默认每个向量生成最多 3 套结构：首套按类的固定顺序填充（旧版行为），其余为同向量内
+  确定性的旋转/反向填充变体；`--skeleton-variants 1` 可恢复“每向量一套”。结果是确定的
+  （同一输入/参数可复现），但**不代表该类分布下的所有对称轨道**；
 - 该模式**跳过 `--max-combinations` 检查**（原始组合数再大也能跑，因为不枚举原始组合），
   但仍会精确计算 Burnside 唯一构型数并写入 `summary.json`；`--max-output` 缺省时骨架
   最多输出 **5000** 套；
@@ -324,6 +326,7 @@ YAG 中 Ba²⁺ 等非等价价态默认会报 `CHARGE_NONNEUTRAL`（这是如�
 | 字段 | 含义 |
 |---|---|
 | `stats.mode` | `prefix`（前缀枚举）或 `class-skeleton`（类分布骨架） |
+| `stats.skeleton_variants` | `class-skeleton` 每向量最多输出的结构数（默认 3） |
 | `stats.subset_guard_bypassed` | 是否绕过了常规单步子集上限（`class-skeleton` 恒为 `true`；惰性前缀枚举也为 `true`） |
 | `stats.max_subset_combinations_seen` | 前缀枚举过程中见过的最大单步 `C(n,k)`；`class-skeleton` 为 `0` |
 
@@ -338,23 +341,25 @@ YAG 中 Ba²⁺ 等非等价价态默认会报 `CHARGE_NONNEUTRAL`（这是如�
   ```bat
   python run_enum.py --structure examples\ICSD-18151-Sr3SiO5.cif --supercell 1 3 2 ^
       --dopant Eu3+=1 --dopant Ba2+=8 --compensation none --geometry-only ^
-      --truncation-strategy class-skeleton --max-output 100 ^
+      --truncation-strategy class-skeleton ^
       --out runs\skeleton_exact
   ```
 
-  → **18 套**代表骨架（`stats.mode=class-skeleton`，`truncated=true`，净电荷 +1）；
+  → 默认 **51 套**结构（`stats.mode=class-skeleton`，`truncated=true`，净电荷 +1）；
+    加 `--skeleton-variants 1` 则复现旧版 **18 套**；
 - Li 中性变体（`--compensation Li`，Li 补 1 个正电荷，净电荷 0）：
 
   ```bat
   python run_enum.py --structure examples\ICSD-18151-Sr3SiO5.cif --supercell 1 3 2 ^
       --dopant Eu3+=1 --dopant Ba2+=8 --compensation Li ^
-      --truncation-strategy class-skeleton --max-output 100 ^
+      --truncation-strategy class-skeleton ^
       --out runs\skeleton_li
   ```
 
-  → **36 套**代表骨架（Li 的加入使类占用向量数增加；`truncated=true`）。
+  → 默认 **107 套**结构（Li 的加入使类占用向量数增加；`truncated=true`）；
+    加 `--skeleton-variants 1` 则复现旧版 **36 套**。
 
-> 再次强调：18/36 套是**骨架代表**，远少于真实唯一构型数（15,958,767,312），
+> 再次强调：即使 51/107 套也仍是**骨架代表**，远少于真实唯一构型数（15,958,767,312），
 > 不代表全量穷举结果，也不能用于统计构型分布或声称「已覆盖所有掺杂位点组合」。
 
 ---
@@ -454,7 +459,7 @@ SHA-1 前 10 位。
 | `input` | `structure`、`supercell`、`host`、`formula`、`spacegroup`、`it_number`、`declared_spacegroup`、`n_atoms`、`n_asymmetric_atoms`、`expanded_from_asymmetric`、`n_sr_parent`、`n_sr_supercell`、`supercell_atoms`、`lattice`、`angles` |
 | `doping` | `compensation`、`requested`、`counts`、`compensator`、`compensator_count`、`vacancies`、`net_charge`、`messages` |
 | `stats` | `raw_combinations`、`unique_configurations`（Burnside 精确轨道数）、`enumerated`（枚举轨道数）、`output_rows`（最终 CSV 行数）、`merged_fingerprint_groups`、`merged_removed`、`truncated`、`max_output`、`max_combinations`、`sum_degeneracy_enumerated`、`degeneracy_min/max`、`degeneracy_histogram`、`mode`（`prefix`/`class-skeleton`）、`subset_guard_bypassed`、`max_subset_combinations_seen` |
-| `classes` | 每个 可替代位点类：`id`（从 1 开始）、`wyckoff`、`multiplicity`、`cn`、`mean_bond`、`min_bond`、`max_bond` |
+| `classes` | 每个 Sr 位点类：`id`（从 1 开始）、`wyckoff`、`multiplicity`、`cn`、`mean_bond`、`min_bond`、`max_bond` |
 | `configs` | 每套**最终写出**的构型（已合并）：`id`、`signature_short`、`degeneracy`、`formula`、`spacegroup`、`spacegroup_number`、`net_charge`、`files`、`occupancy_by_class` |
 | `warnings` | 输入/对称性警告列表 |
 | `report` / `csv` / `log` / `summary` | 各输出文件路径 |
@@ -467,7 +472,7 @@ SHA-1 前 10 位。
 
 ### 5.4 `report.md`
 
-包含：输入与母体判别、可替代位点类表（Wyckoff/位数/CN/键长）、掺杂与电荷补偿明细、对称群与
+包含：输入与母体判别、Sr 位点类表（Wyckoff/位数/CN/键长）、掺杂与电荷补偿明细、对称群与
 组合穷举统计（含 Burnside 唯一构型数、枚举轨道数、指纹合并后写出数、简并度分布）、
 完备性/去重/净电荷/结构回读校验（PASS/FAIL/SKIP）、前 15 套指纹摘要、输出文件说明、
 `symprec`/`cn-cutoff` 等默认值与 **5 条边界声明**。截断输出时报告顶部有醒目警告。
@@ -501,7 +506,7 @@ SHA-1 前 10 位。
 | `COMPENSATION` / `CHARGE_COMPENSATION` | 补偿方案非法，或该方案无法补偿当前电荷组合 |
 | `CHARGE_NONNEUTRAL` | 净电荷不为 0（`none` 未加 `--geometry-only`，或内部校验失败） |
 | `COMBINATION_LIMIT` | 原始组合总数 > `--max-combinations` |
-| `ENUMERATION_SCALE` | 前缀枚举（`prefix`，或 `auto` 未切换骨架时）单标签子集检查数 > 5,000,000 且未给 `--max-output`；可给 `--max-output` 启用惰性前缀枚举，或直接用 `--truncation-strategy class-skeleton`（见第 4.4 节） |
+| `ENUMERATION_SCALE` | 前缀枚举（`prefix`，或 `auto` 未切换骨架时）单标签子集检查数 > 5,000,000 且未给 `--max-output`；可给 `--max-output` 启用惰性前缀枚举，或直接用 `--truncation-strategy class-skeleton`（见第 4.6 节） |
 | `OUTPUT_TOO_LARGE` | 未截断的完整输出 > 20000 套 |
 | `NO_CONFIGURATIONS` | 枚举结果为空（检查掺杂输入） |
 | `FORMAT` | `--formats` 含未知格式（只允许 cif/xsd/poscar） |
@@ -533,7 +538,7 @@ SHA-1 前 10 位。
 | **`.xsd` 解析失败**（错误码 `XSD_PARSE`，消息如 `XML parse error` / `no <SymmetrySystem> element` / `no atoms found` / `overlapping atom(s)`） | 文件不是周期性 3D xsd、XML 损坏、坐标重叠、P1 文件重复原子 | 用 MS 重新导出 xsd；或改存 `.cif`；确认文件是 Periodic 3D 结构而非分子/表面文档 |
 | **不支持的文件类型 / CIF 解析失败**（错误码 `STRUCTURE_READ`，退出码 2；消息 `unsupported structure file type` / `failed to parse CIF`） | 传入了 `.car`、`.msi`、`.pdb` 等；或 CIF 损坏 | 只用有效的 `.xsd` 或 `.cif`；`.xsd` 无法解析时改存 `.cif` |
 | **`COMBINATION_LIMIT`** | 原始组合数超过 `--max-combinations`（默认 1e7） | 减小超胞、降低掺杂个数/浓度；确需大算力时显式调高该值，并配 `--max-output` |
-| **`ENUMERATION_SCALE`** | 单标签子集检查数超过内核硬上限（5,000,000），且未启用截断 | 加 `--max-output N`（惰性前缀枚举）或 `--truncation-strategy class-skeleton`（确定性骨架，非全量）；或减小超胞/掺杂数。超大但只有部分结果的需求见第 4.4 节真实示例 |
+| **`ENUMERATION_SCALE`** | 单标签子集检查数超过内核硬上限（5,000,000），且未启用截断 | 加 `--max-output N`（惰性前缀枚举）或 `--truncation-strategy class-skeleton`（确定性骨架，非全量）；或减小超胞/掺杂数。超大但只有部分结果的需求见第 4.6 节真实示例 |
 | **`CHARGE_NONNEUTRAL`** | `--compensation none` 且净电荷非 0 | 改用 `vacancy`/`Li`/`Na`/`K`；或确实只需几何模型时加 `--geometry-only` |
 | **`CHARGE_COMPENSATION`** | 空位/碱金属方案无法补偿（例如总有效电荷为负） | 调整掺杂剂/价态/方案；负电荷组合只能 `none --geometry-only` 或重新设计掺杂 |
 | **对称约化异常**（错误码 `SYMMETRY` 或 `SYMMETRY_REDUCTION`）：消息含 `symmetry group construction is inconsistent` / `does not map the selected sites` / `not a bijection` / `not divisible by the group order` | 结构不完整/坐标容差与 `--symprec` 不匹配；或对称群构造与结构不自洽 | 检查结构是否有重叠/缺失原子；尝试不同 `--symprec`（如 1e-2 / 1e-4）；看 `run.log` 完整消息；确认输入是理想母体结构 |
@@ -584,14 +589,14 @@ python run_enum.py --structure .\input --supercell 2 2 2 --dopant Eu3+=2 ^
 :: 8) 组合空间极大：类分布骨架（确定性代表，非随机、非全量穷举）
 python run_enum.py --structure examples\ICSD-18151-Sr3SiO5.cif --supercell 1 3 2 ^
     --dopant Eu3+=1 --dopant Ba2+=8 --compensation none --geometry-only ^
-    --truncation-strategy class-skeleton --max-output 100 --out runs\skeleton_exact
+    --truncation-strategy class-skeleton --out runs\skeleton_exact
 ```
 
 ---
 
 ## 9. 使用边界与假设
 
-1. 只枚举插件声明的可替代子晶格的取代/空位；不处理间隙、反位、团簇、表面/界面等缺陷。
+1. 只枚举 Sr 位的取代/空位；不处理间隙、反位、团簇、表面/界面等缺陷。
 2. 母体价态与形式电荷是建模假设（Sr2+/Si4+/O2-/Eu3+/Ba2+/M+），**不写入原子对象**；
    做 CASTEP/DMol3/VASP 前须自行设置形式电荷与赝势。
 3. 电荷补偿是结构模型假设，不代表缺陷热力学；不同方案应比较形成能后再定。
@@ -601,6 +606,6 @@ python run_enum.py --structure examples\ICSD-18151-Sr3SiO5.cif --supercell 1 3 2
 6. 扩胞越大组合数爆炸越快，上量子计算前先评估算力与构型数量。
 7. 不做几何弛豫与能量计算；输入结构不判断物理合理性；部分占据/无序/磁性信息需在输入前清理。
 8. 只支持对角超胞 `(NA, NB, NC)`，不支持任意非对角超胞矩阵。
-9. `class-skeleton` 只按母体可替代位点类占用向量给出**确定性代表骨架**：不是随机抽样，
+9. `class-skeleton` 只按母体 Sr 位点类占用向量给出**确定性代表骨架**：不是随机抽样，
    也不是全量穷举，不能据此声称「已覆盖所有构型」或统计构型分布；需要完整结果请缩小
    超胞/掺杂量或增大 `--max-combinations` 后用 `prefix`/`auto` 枚举。

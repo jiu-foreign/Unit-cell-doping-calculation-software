@@ -14,7 +14,7 @@
 
 ## 便携版 exe（免 Python，推荐）
 
-发行包：**`..\05_Archives\CellDopeEnum_Portable_v1.2.0.zip`**。解压后得到
+发行包：**`..\05_Archives\CellDopeEnum_Portable_v1.0.zip`**。解压后得到
 `CellDopeEnum_Portable\` 文件夹，**无需安装 Python / pip**：
 
 ```text
@@ -49,6 +49,9 @@ CellDopeEnum_Portable\
 - 全程本地运行：不需要 Python、不需要联网、不调用 Materials Studio/COM/Automation。
 - 生成的 `.xsd` 按 MS 23.1 XML 容器格式构造，并已由程序自身解析器与 XML 解析器回读
   验证，但**未做 MS 真机验证**；如 MS 导入失败请使用 `.cif`（通用、MS 可直接打开）。
+- `.xsd` 会为**每个原子**写入 `AnnotationProperty Values="ElementSymbol"`，打开后即按
+  Materials Studio 的 Label → ElementSymbol 效果显示元素符号（掺杂原子显示 Ce/Eu/Ba 等，
+  与示例 `.xsd` 的标注方式一致）；`.cif` 使用标准 `_atom_site_label`。
 
 ---
 
@@ -67,7 +70,7 @@ CellDopeEnum_Portable\
 ### 方式 B：带控制台调试启动
 
 ```bat
-cd /d <repo-root>
+cd /d D:\CellDopeEnum_Project\02_Source_Code
 python run_desktop.py
 ```
 
@@ -76,7 +79,7 @@ python run_desktop.py
 ### 方式 C：pythonw 直接启动
 
 ```bat
-cd /d <repo-root>
+cd /d D:\CellDopeEnum_Project\02_Source_Code
 pythonw run_desktop.py
 ```
 
@@ -114,7 +117,7 @@ pythonw run_desktop.py
 3. 准备一个**未掺杂**的 Sr3SiO5 结构：Materials Studio `.xsd` 或 `.cif`；
 4. 双击 `start_desktop.bat`；
 5. 左侧选择一个结构文件或目录 → 设置超晶胞 → 填写掺杂元素 → 点击底部 **“▶ 开始运行”**；
-6. 运行结束后在右侧 **“结果 / 可替代位点 / 构型列表”** 三个标签页查看结果，
+6. 运行结束后在右侧 **“结果 / Sr 位点 / 构型列表”** 三个标签页查看结果，
    用底部按钮打开输出目录、报告或 CSV。
 
 如果启动时缺少 `numpy` / `pymatgen` / `spglib`，程序会弹出提示框，并给出上面这条
@@ -128,11 +131,11 @@ pythonw run_desktop.py
 ┌────────────────────────────────────────────────────────────────────┐
 │ 深蓝色标题栏：晶胞掺杂构型枚举器        对称性穷举 · 本地桌面版 │
 ├───────────────────────┬────────────────────────────────────────────┤
-│ 左侧设置面板（可滚动） │ 右侧标签页：运行日志 / 结果 / 可替代位点 / 构型列表 │
+│ 左侧设置面板（可滚动） │ 右侧标签页：运行日志 / 结果 / Sr 位点 / 构型列表 │
 │  1. 未掺杂结构         │                                            │
 │  2. 超晶胞             │  ┌ 运行日志（实时，等宽深色文本框）        │
 │  3. 掺杂元素（动态行） │  ├ 结果（统计卡片 + 截断/错误提示）        │
-│  4. 电荷补偿           │  ├ 可替代位点（Treeview 表格）                │
+│  4. 电荷补偿           │  ├ Sr 位点（Treeview 表格）                │
 │  5. 高级选项（可折叠） │  └ 构型列表（Treeview 表格，可双击定位）   │
 │  输出目录              │                                            │
 ├───────────────────────┴────────────────────────────────────────────┤
@@ -197,6 +200,7 @@ pythonw run_desktop.py
 | 字段 | 留空时（默认） | 说明 |
 | --- | --- | --- |
 | 最大输出构型数 | 全量输出 | 对应 `--max-output N`；超出时报告/CSV 会标注“截断” |
+| 类骨架每向量结构数 | 3 | 对应 `--skeleton-variants N`；只影响 `class-skeleton`，1=旧版每向量一套 |
 | 最大组合数 | 1e7 | 对应 `--max-combinations X` |
 | 对称性容差 symprec | 1e-3 Å | 对应 `--symprec X` |
 | Sr-O 配位数截断 | 3.05 Å | 对应 `--cn-cutoff X` |
@@ -240,7 +244,7 @@ pythonw run_desktop.py
 | 基体 | 识别出的基体（如 Sr3SiO5） |
 | 空间群 | spglib 识别空间群及国际表编号 |
 | 超晶胞 | 如 `1 × 1 × 1` |
-| 可替代位点数 | 超胞内可被取代的 可替代位点总数 |
+| Sr 位点数 | 超胞内可被取代的 Sr 位点总数 |
 | 原始组合数 | 未去对称前的组合数量 |
 | 对称唯一构型 | Burnside/对称去重后的唯一构型数 |
 | 输出套数 | 实际写出的结构套数 |
@@ -251,7 +255,7 @@ pythonw run_desktop.py
 若本次输出被 **`--max-output` 截断**，结果页顶部会出现**红色截断警告**，
 说明这不是全量穷举，请勿据此声称完整枚举。
 
-### 4.3 可替代位点标签页
+### 4.3 Sr 位点标签页
 
 表格列：位点类别、Wyckoff 符号、多重度、配位数、平均/最短/最长 Sr–O 键长（Å）。
 
@@ -321,7 +325,7 @@ pythonw run_desktop.py
 | 取消后输出目录不完整 | “取消”会终止引擎，可能留下部分文件；如需要完整结果请重新运行 |
 | 报告/CSV 按钮提示文件不存在 | 引擎在写出报告/CSV 之前失败；查看运行日志与 summary.json |
 | 杀毒软件/SmartScreen 提示 | **便携版首次运行**：Windows SmartScreen 可能提示「Windows 已保护你的电脑」，点 **更多信息 → 仍要运行**；程序为本地未签名 exe，不联网、不写注册表、不修改系统设置。若企业环境禁止未签名 exe，可用源码版 `start_desktop.bat` |
-| 便携版提示找不到枚举引擎（如 `ENGINE_MISSING`） | 确认 `engine\CellDopeEnum_Engine.exe` 与 `CellDopeEnum.exe` 一起解压、未被移动/删除；缺文件时请重新解压完整 `CellDopeEnum_Portable_v1.2.0.zip`，或用 `--engine-cmd` 指定引擎路径 |
+| 便携版提示找不到枚举引擎（如 `ENGINE_MISSING`） | 确认 `engine\CellDopeEnum_Engine.exe` 与 `CellDopeEnum.exe` 一起解压、未被移动/删除；缺文件时请重新解压完整 `CellDopeEnum_Portable_v1.0.zip`，或用 `--engine-cmd` 指定引擎路径 |
 
 ### 常见引擎错误代码对照
 
@@ -344,7 +348,7 @@ pythonw run_desktop.py
 桌面端自带无头测试（会创建并立即销毁隐藏的 Tk 窗口，不弹窗、不启动真实引擎）：
 
 ```bat
-cd /d <repo-root>
+cd /d D:\CellDopeEnum_Project\02_Source_Code
 python -m pytest tests/test_desktop.py -q
 ```
 
@@ -390,7 +394,7 @@ python run_enum.py --structure examples\input_synthetic --supercell 1 1 1 ^
 | `truncation_label` | 截断红色警告 `tk.Label` |
 | `error_frame` / `error_code_label` / `error_message_label` / `error_hint_label` | 错误面板 |
 | `warnings_frame` / `warnings_text` | 警告/提示区 |
-| `classes_tree` | 可替代位点 `ttk.Treeview` |
+| `classes_tree` | Sr 位点 `ttk.Treeview` |
 | `configs_tree` | 构型列表 `ttk.Treeview`（双击绑定 `<Double-1>`） |
 | `structure_entry` / `structure_var` | 结构路径 |
 | `browse_file_button` / `browse_dir_button` | 浏览文件/目录 |

@@ -2,6 +2,17 @@
 
 All notable changes to CellDopeEnum are documented here. The project follows semantic versioning.
 
+## [1.3.0] — 2026-12-11
+
+### Added
+
+- `class-skeleton` emits up to `--skeleton-variants N` structures per class-occupancy vector
+  (default 3; 1 = old one-per-vector behaviour). Raw/Burnside totals, charge and fingerprints
+  are unchanged.
+- XSD output embeds `AnnotationProperty Values="ElementSymbol"` for every atom, matching the
+  Materials Studio Label → ElementSymbol display.
+- GUI advanced option “类骨架每向量结构数” and per-atom XSD label test.
+
 ## [1.2.0] — 2026-12-04
 
 ### Added

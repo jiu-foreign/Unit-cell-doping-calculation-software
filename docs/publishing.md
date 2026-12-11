@@ -45,7 +45,7 @@ This overwrites the minimal GitHub `README.md` with the full project README.
 ```powershell
 git add -A
 git status                 # review what will be committed
-git commit -m "Add CellDopeEnum v1.2.0: source, plugins, tests, docs, CI"
+git commit -m "Add CellDopeEnum v1.3.0: source, plugins, tests, docs, CI"
 git push origin main
 ```
 
@@ -73,14 +73,14 @@ Open https://github.com/jiu-foreign/Unit-cell-doping-calculation-software — th
 3. Open the cloned folder and copy **all contents** of `D:\桌面\CellDopeEnum` into it, replacing the
    existing `README.md`.
 4. GitHub Desktop lists the changes. Summary:
-   `Add CellDopeEnum v1.2.0: source, plugins, tests, docs, CI` → **Commit to main** → **Push origin**.
+   `Add CellDopeEnum v1.3.0: source, plugins, tests, docs, CI` → **Commit to main** → **Push origin**.
 
 ## Option C — web upload (small repos only)
 
 GitHub's web uploader does not extract ZIP files and can mishandle hidden folders such as `.github`.
 It is workable for a quick test but not recommended for this repository.
 
-1. Unzip `CellDopeEnum_GitHub_v1.2.0.zip`.
+1. Unzip `CellDopeEnum_GitHub_v1.3.0.zip`.
 2. On the repository page: **Add file → Upload files**.
 3. Drag the **contents** of the `CellDopeEnum` folder (not the folder itself) into the page.
 4. Commit with a message, then verify `.github/workflows/ci.yml` was uploaded.
@@ -94,8 +94,8 @@ The Windows portable build is ~144 MB. Keep it out of Git; attach it to a GitHub
    pip install -r requirements-dev.txt pyinstaller
    python packaging/build_portable.py
    ```
-2. Repository → **Releases → Create a new release**, tag `v1.2.0`.
-3. Upload `dist/CellDopeEnum_Portable_v1.2.0.zip` as a release asset.
+2. Repository → **Releases → Create a new release**, tag `v1.3.0`.
+3. Upload `dist/CellDopeEnum_Portable_v1.3.0.zip` as a release asset.
 4. Mention in the release notes that the portable build is self-contained and offline.
 
 ## After publishing

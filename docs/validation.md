@@ -8,9 +8,9 @@ pip install -r requirements-dev.txt
 python -m pytest tests -q
 ```
 
-## Current snapshot (v1.2.0)
+## Current snapshot (v1.3.0)
 
-- **64 tests passed** (`pytest tests`).
+- **65 tests passed** (`pytest tests`).
 - **9/9 self-check scenarios passed** (`python run_selfcheck.py`, black-box CLI checks).
 - Validation covered:
   - host identification and stoichiometry errors (`EXTRA_ELEMENTS`, `STOICHIOMETRY`,
